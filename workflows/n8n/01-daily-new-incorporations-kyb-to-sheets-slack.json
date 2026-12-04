@@ -1,0 +1,223 @@
+{
+  "name": "01 - Daily Newly Incorporated Companies & KYB Verification to Google Sheets + Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Daily New Incorporations & KYB Feed\n**Powered by:** [`Zenonnnnnn/global-kyb-new-incorporations-api`](https://apify.com/Zenonnnnnn/global-kyb-new-incorporations-api)\n\n### Setup (60 Seconds)\n1. Set environment variable `APIFY_TOKEN` in n8n (from https://console.apify.com/settings/integrations) or replace `{{ $env.APIFY_TOKEN }}` in the Apify HTTP Request header.\n2. Connect your Google Sheets credential & select your target Lead Sheet.\n3. Connect your Slack credential (or set `SLACK_CHANNEL_ID`) to receive daily verified incorporation alerts.",
+        "height": 260,
+        "width": 520,
+        "color": 4
+      },
+      "id": "b1010001-0001-4000-8000-000000000001",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * *"
+            }
+          ]
+        }
+      },
+      "id": "b1010001-0001-4000-8000-000000000002",
+      "name": "Daily 07:00 UTC Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/Zenonnnnnn~global-kyb-new-incorporations-api/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"mode\": \"new_incorporations\",\n  \"queries\": [],\n  \"jurisdictions\": [\"FR_BODACC\", \"NO\", \"US_SEC\", \"US_NY\"],\n  \"resolveOwnershipTree\": true,\n  \"validateEuVatVies\": true,\n  \"incorporatedWithinDays\": 2,\n  \"maxResults\": 50\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "b1010001-0001-4000-8000-000000000003",
+      "name": "Fetch Newly Incorporated Entities (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-checksum-valid",
+              "leftValue": "={{ $json.identifierChecksumValid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b1010001-0001-4000-8000-000000000004",
+      "name": "Filter Checksum-Verified Entities",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [
+        720,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $env.GOOGLE_SHEET_ID || 'REPLACE_WITH_GOOGLE_SHEET_ID' }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "New_Incorporations",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "jurisdiction": "={{ $json.jurisdiction }}",
+            "sourceRegistry": "={{ $json.sourceRegistry }}",
+            "legalName": "={{ $json.legalName }}",
+            "primaryIdentifierType": "={{ $json.primaryIdentifierType }}",
+            "primaryIdentifier": "={{ $json.primaryIdentifier }}",
+            "derivedEuVatId": "={{ $json.derivedEuVatId }}",
+            "entityStatus": "={{ $json.entityStatus }}",
+            "incorporationDate": "={{ $json.incorporationDate }}",
+            "registryUrl": "={{ $json.registryUrl }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "b1010001-0001-4000-8000-000000000005",
+      "name": "Append Verified Entities to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1020,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $env.SLACK_CHANNEL_ID || '#new-b2b-incorporations' }}",
+          "mode": "name"
+        },
+        "text": "=:classical_building: *New Verified Incorporation* ({{ $json.jurisdiction }} / {{ $json.sourceRegistry }})\n• *Legal Name:* {{ $json.legalName }}\n• *Official ID:* `{{ $json.primaryIdentifier }}` ({{ $json.primaryIdentifierType }})\n• *EU VAT:* {{ $json.derivedEuVatId || 'N/A' }}\n• *Incorporated:* {{ $json.incorporationDate }}\n• *Registry Record:* {{ $json.registryUrl }}",
+        "otherOptions": {}
+      },
+      "id": "b1010001-0001-4000-8000-000000000006",
+      "name": "Post KYB Lead Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1020,
+        500
+      ]
+    }
+  ],
+  "connections": {
+    "Daily 07:00 UTC Schedule": {
+      "main": [
+        [
+          {
+            "node": "Fetch Newly Incorporated Entities (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Newly Incorporated Entities (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Filter Checksum-Verified Entities",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Checksum-Verified Entities": {
+      "main": [
+        [
+          {
+            "node": "Append Verified Entities to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post KYB Lead Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "KYB"
+    },
+    {
+      "name": "B2B Leads"
+    },
+    {
+      "name": "Apify"
+    }
+  ]
+}

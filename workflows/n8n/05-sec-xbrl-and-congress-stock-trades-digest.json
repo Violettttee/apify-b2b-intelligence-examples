@@ -1,0 +1,163 @@
+{
+  "name": "05 - Math-Verified SEC XBRL, US Congress STOCK Act & 13F Pre-Market Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Zero-Float SEC XBRL + US House STOCK Act + 13F Digest\n**Powered by:** [`Zenonnnnnn/sec-xbrl-congress-verified-financials`](https://apify.com/Zenonnnnnn/sec-xbrl-congress-verified-financials)\n\n### Setup\n1. Set `APIFY_TOKEN` in your n8n environment.\n2. Customize `tickers` and `filer13fCiks` in the Apify HTTP Request node.\n3. Connect Slack (or replace with a Discord/Telegram/Email node) to receive reconciled pre-market institutional & Congressional trade briefs.",
+        "height": 260,
+        "width": 540,
+        "color": 2
+      },
+      "id": "b1050005-0005-4000-8000-000000000001",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 13 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "b1050005-0005-4000-8000-000000000002",
+      "name": "Pre-Market 13:00 UTC Weekday Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/Zenonnnnnn~sec-xbrl-congress-verified-financials/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"tickers\": [\"AAPL\", \"NVDA\", \"MSFT\", \"JPM\"],\n  \"statementType\": \"all\",\n  \"periods\": 1,\n  \"includeCongressionalTrades\": true,\n  \"congressionalYear\": 2026,\n  \"maxCongressionalFilings\": 5,\n  \"filterCongressByTickers\": false,\n  \"include13fSignals\": true,\n  \"filer13fCiks\": [\"0001536411\"],\n  \"max13fHoldingsPerFiler\": 5\n}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "b1050005-0005-4000-8000-000000000003",
+      "name": "Pull Reconciled SEC XBRL + Congress PTR (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map((i) => i.json);\nconst statements = rows.filter((r) => r.recordType === 'verified_financial_statement');\nconst congressTrades = rows.filter((r) => r.recordType === 'congressional_trade');\nconst holdings13f = rows.filter((r) => r.recordType === 'institutional_13f_holding');\n\nconst xbrlLines = statements.map((s) => {\n  const inc = s.incomeStatement || {};\n  const cf = s.cashFlowStatement || {};\n  const ratios = s.ratios || {};\n  return `• *${s.ticker}* (${s.form} ${s.periodEndDate}) — Rev: $${inc.revenue || 'N/A'} | FCF: $${cf.freeCashFlow || 'N/A'} | Gross Margin: ${ratios.grossMarginPct || 'N/A'}% | Audit: [${s.mathAuditStatus}] (BS Balanced: ${s.balanceSheetBalanced})`;\n});\n\nconst ptrLines = congressTrades.slice(0, 8).map((t) => {\n  const d = t.disclosureDetails || {};\n  return `• *${t.entityName}* — *${t.ticker || 'Asset'}* (${d.transactionType || t.form}) on ${t.periodEndDate} | Filed: ${t.filingDate} | <${t.sourceUrl}|Official PTR>`;\n});\n\nconst f13Lines = holdings13f.slice(0, 5).map((h) => {\n  return `• *${h.entityName}* — *${h.ticker || 'CUSIP'}* (${h.form} ${h.periodEndDate}) | Audit: [${h.mathAuditStatus}]`;\n});\n\nconst digest = [\n  ':chart_with_upwards_trend: *Daily Math-Verified SEC XBRL & US Congress STOCK Act Digest*',\n  '',\n  '*1. Reconciled SEC XBRL Statements (Zero-Float Decimal)*',\n  ...(xbrlLines.length ? xbrlLines : ['• No new statements in window']),\n  '',\n  '*2. Latest US House Clerk STOCK Act PTR Disclosures*',\n  ...(ptrLines.length ? ptrLines : ['• No new PTR trades in window']),\n  '',\n  '*3. Sum-Verified SEC Form 13F-HR Holdings*',\n  ...(f13Lines.length ? f13Lines : ['• No 13F holdings requested']),\n].join('\\n');\n\nreturn [{\n  json: {\n    digestMarkdown: digest,\n    statementCount: statements.length,\n    congressTradeCount: congressTrades.length,\n    holdings13fCount: holdings13f.length,\n  }\n}];"
+      },
+      "id": "b1050005-0005-4000-8000-000000000004",
+      "name": "Format Reconciled Quant & PTR Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $env.SLACK_CHANNEL_ID || '#quant-sec-digest' }}",
+          "mode": "name"
+        },
+        "text": "={{ $json.digestMarkdown }}",
+        "otherOptions": {}
+      },
+      "id": "b1050005-0005-4000-8000-000000000005",
+      "name": "Post Pre-Market Digest to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        1060,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Pre-Market 13:00 UTC Weekday Trigger": {
+      "main": [
+        [
+          {
+            "node": "Pull Reconciled SEC XBRL + Congress PTR (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pull Reconciled SEC XBRL + Congress PTR (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Format Reconciled Quant & PTR Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Reconciled Quant & PTR Digest": {
+      "main": [
+        [
+          {
+            "node": "Post Pre-Market Digest to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "SEC XBRL"
+    },
+    {
+      "name": "Congress Trades"
+    },
+    {
+      "name": "Quant"
+    },
+    {
+      "name": "Apify"
+    }
+  ]
+}

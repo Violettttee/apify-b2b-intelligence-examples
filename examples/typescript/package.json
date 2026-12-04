@@ -1,0 +1,24 @@
+{
+  "name": "apify-b2b-intelligence-typescript-examples",
+  "version": "1.0.0",
+  "description": "TypeScript & Node.js apify-client examples for Zenonnnnnn B2B Intelligence, KYB, eBay Comps, Government Labor & SEC XBRL Actors",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start:ebay": "tsx 01-ebay-sold-comps.ts",
+    "start:hiring": "tsx 02-b2b-hiring-and-workday-signals.ts",
+    "start:kyb-gov": "tsx 03-global-kyb-and-gov-jobs.ts",
+    "start:sec-xbrl": "tsx 04-sec-xbrl-congress-financials.ts",
+    "start:all": "npm run start:ebay && npm run start:hiring && npm run start:kyb-gov && npm run start:sec-xbrl",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "apify-client": "^2.10.0",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

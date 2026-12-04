@@ -1,0 +1,214 @@
+{
+  "name": "03 - Multi-ATS & Workday IT Migration Signals to Clay / HubSpot Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Multi-ATS + Workday Hiring & IT Migration Waterfall -> Clay / CRM\n**Powered by:**\n- [`Zenonnnnnn/multi-ats-hiring-signals`](https://apify.com/Zenonnnnnn/multi-ats-hiring-signals)\n- [`Zenonnnnnn/enterprise-workday-migration-signals`](https://apify.com/Zenonnnnnn/enterprise-workday-migration-signals)\n\n### Setup\n1. Set `APIFY_TOKEN` in your n8n environment.\n2. Set `CLAY_OR_CRM_WEBHOOK_URL` to your Clay Webhook table URL or HubSpot/Pipedrive inbound webhook.",
+        "height": 260,
+        "width": 560,
+        "color": 6
+      },
+      "id": "b1030003-0003-4000-8000-000000000001",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "b1030003-0003-4000-8000-000000000002",
+      "name": "Weekday 08:00 UTC Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/Zenonnnnnn~multi-ats-hiring-signals/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"companies\": [\"anthropic.com\", \"stripe.com\", \"linear.app\", \"vercel.com\"],\n  \"outputMode\": \"company_signals\",\n  \"roleKeywords\": [\"AI\", \"Security\", \"Data\", \"RevOps\"],\n  \"excludeKeywords\": [\"Intern\"],\n  \"postedWithinDays\": 30,\n  \"includeDescriptionText\": false\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "b1030003-0003-4000-8000-000000000003",
+      "name": "Enrich Growth ATS Accounts (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/Zenonnnnnn~enterprise-workday-migration-signals/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.APIFY_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"targets\": [\n    \"https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite\",\n    \"https://salesforce.wd12.myworkdayjobs.com/External_Career_Site\"\n  ],\n  \"outputMode\": \"company_signals\",\n  \"minMigrationConfidence\": 30,\n  \"maxJobsPerCompany\": 15,\n  \"scrubPii\": true\n}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "b1030003-0003-4000-8000-000000000004",
+      "name": "Enrich Enterprise Workday Accounts (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const multiAtsRows = $('Enrich Growth ATS Accounts (Apify)').all().map((i) => i.json);\nconst workdayRows = $('Enrich Enterprise Workday Accounts (Apify)').all().map((i) => i.json);\n\nconst unified = [];\n\nfor (const c of multiAtsRows) {\n  if (!c.isHiring || Number(c.matchedOpenRoles ?? 0) === 0) continue;\n  const topRole = Array.isArray(c.topRecentRoles) && c.topRecentRoles.length > 0 ? c.topRecentRoles[0] : {};\n  unified.push({\n    json: {\n      sourceActor: 'Zenonnnnnn/multi-ats-hiring-signals',\n      companyDomain: c.domain,\n      companyName: c.companyName,\n      atsPlatform: c.atsPlatform,\n      openTargetRoles: c.matchedOpenRoles,\n      intentScore: Math.min(100, 40 + Number(c.matchedOpenRoles || 0) * 10),\n      signals: c.buyingIntentSignals || [],\n      sdrOutreachHook: `Noticed ${c.companyName} has ${c.matchedOpenRoles} active target roles on ${c.atsPlatform} (including ${topRole.title || 'key engineering hires'}).`,\n      proofUrl: topRole.jobUrl || null,\n    },\n  });\n}\n\nfor (const w of workdayRows) {\n  if (Number(w.maxMigrationConfidenceScore ?? 0) < 30) continue;\n  unified.push({\n    json: {\n      sourceActor: 'Zenonnnnnn/enterprise-workday-migration-signals',\n      companyDomain: w.companyDomain,\n      companyName: w.companyName,\n      atsPlatform: w.atsPlatform,\n      openTargetRoles: w.migrationJobCount,\n      intentScore: w.maxMigrationConfidenceScore,\n      signals: w.activeMigrationCategories || [],\n      sdrOutreachHook: w.sdrOutreachHook,\n      proofUrl: w.careerSiteUrl,\n    },\n  });\n}\n\nreturn unified;"
+      },
+      "id": "b1030003-0003-4000-8000-000000000005",
+      "name": "Unify & Filter High-Intent GTM Accounts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1020,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.CLAY_OR_CRM_WEBHOOK_URL || 'https://api.clay.com/v3/sources/webhook/REPLACE_WITH_YOUR_WEBHOOK' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "b1030003-0003-4000-8000-000000000006",
+      "name": "Push High-Intent Account to Clay / CRM Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1300,
+        340
+      ]
+    }
+  ],
+  "connections": {
+    "Weekday 08:00 UTC Trigger": {
+      "main": [
+        [
+          {
+            "node": "Enrich Growth ATS Accounts (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Growth ATS Accounts (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Enrich Enterprise Workday Accounts (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Enterprise Workday Accounts (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Unify & Filter High-Intent GTM Accounts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unify & Filter High-Intent GTM Accounts": {
+      "main": [
+        [
+          {
+            "node": "Push High-Intent Account to Clay / CRM Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "Clay"
+    },
+    {
+      "name": "GTM Signals"
+    },
+    {
+      "name": "Workday"
+    },
+    {
+      "name": "Apify"
+    }
+  ]
+}

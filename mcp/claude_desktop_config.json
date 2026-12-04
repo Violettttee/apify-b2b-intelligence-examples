@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "apify-b2b-intelligence": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://mcp.apify.com/?tools=Zenonnnnnn/ebay-sold-listings-comps,Zenonnnnnn/multi-ats-hiring-signals,Zenonnnnnn/global-kyb-new-incorporations-api,Zenonnnnnn/gov-job-boards-eu-na-aggregator,Zenonnnnnn/enterprise-workday-migration-signals,Zenonnnnnn/sec-xbrl-congress-verified-financials",
+        "--header",
+        "Authorization: Bearer ${APIFY_TOKEN}"
+      ],
+      "env": {
+        "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>"
+      }
+    }
+  }
+}
