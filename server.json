@@ -1,10 +1,10 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.violettttee/apify-b2b-intelligence",
+  "name": "io.github.Violettttee/apify-b2b-intelligence",
   "title": "Apify B2B Intelligence, KYB & SEC XBRL Suite",
   "description": "Multi-ATS/Workday hiring signals, 12-country KYB/Allabolag/SIRENE, gov LMIA jobs & Decimal XBRL.",
   "version": "1.0.0",
-  "websiteUrl": "https://violettttee.github.io/apify-b2b-intelligence-examples/",
+  "websiteUrl": "https://apify.com/Zenonnnnnn",
   "repository": {
     "url": "https://github.com/Violettttee/apify-b2b-intelligence-examples",
     "source": "github"
