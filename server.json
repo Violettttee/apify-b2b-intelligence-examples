@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.violettttee/apify-b2b-intelligence",
+  "title": "Apify B2B Intelligence, KYB & SEC XBRL Suite",
+  "description": "Multi-ATS/Workday hiring signals, 12-country KYB/Allabolag/SIRENE, gov LMIA jobs & Decimal XBRL.",
+  "version": "1.0.0",
+  "websiteUrl": "https://violettttee.github.io/apify-b2b-intelligence-examples/",
+  "repository": {
+    "url": "https://github.com/Violettttee/apify-b2b-intelligence-examples",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=Zenonnnnnn/multi-ats-hiring-signals,Zenonnnnnn/enterprise-workday-migration-signals,Zenonnnnnn/global-kyb-new-incorporations-api,Zenonnnnnn/allabolag-brreg-scraper,Zenonnnnnn/sirene-pappers-french-company-scraper,Zenonnnnnn/gov-job-boards-eu-na-aggregator,Zenonnnnnn/sec-xbrl-congress-verified-financials"
+    }
+  ]
+}
