@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — RadarStack Browser Tools (SoldComps &amp; HiringRadar)</title>
+  <meta
+    name="description"
+    content="GDPR, CCPA, and Chrome Web Store Limited Use compliant Privacy Policy for SoldComps FMV Bar for eBay and HiringRadar B2B Tech-Stack &amp; ATS Inspector."
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo-link">
+        <span class="logo-mark">R</span>
+        <span>RadarStack Tools</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html#products">Products</a>
+        <a href="index.html#pricing">Pricing</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms &amp; Refunds</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="legal-main">
+    <div class="container">
+      <article class="legal-box">
+        <h1>Privacy Policy</h1>
+        <div class="legal-meta">
+          Effective Date: December 4, 2026 • Applies to this website, <strong>SoldComps FMV Bar for eBay</strong>, and <strong>HiringRadar — B2B Tech-Stack &amp; ATS Inspector</strong> • Contact: <a href="mailto:support@YOUR_DOMAIN">support@&lt;YOUR_DOMAIN&gt;</a>
+        </div>
+
+        <p>
+          RadarStack Browser Tools ("we", "us", or "our") builds local-first browser extensions for Google Chrome, Microsoft Edge, and compatible Chromium browsers. We believe software utilities should compute insights locally on your device without harvesting or monetizing your personal browsing activity.
+        </p>
+
+        <h2>1. Chrome Web Store User Data Privacy &amp; Limited Use Compliance</h2>
+        <p>
+          The use of information received from Google APIs and Chrome Extension APIs by <strong>SoldComps FMV Bar for eBay</strong> and <strong>HiringRadar — B2B Tech-Stack &amp; ATS Inspector</strong> adheres strictly to the <strong>Chrome Web Store User Data Policy</strong>, including the <strong>Limited Use</strong> requirements:
+        </p>
+        <ul>
+          <li>We do <strong>not</strong> collect, log, store, or transmit your general web browsing history to any backend server owned by us.</li>
+          <li>We do <strong>not</strong> sell, rent, lease, or transfer user data to third parties, advertising networks, data brokers, or creditworthiness entities.</li>
+          <li>We do <strong>not</strong> use any data processed by our extensions to train generalized machine-learning or AI models, nor for personalized advertising.</li>
+          <li>All page inspection runs strictly to deliver the single user-facing purpose requested by the user inside the browser.</li>
+        </ul>
+
+        <h2>2. Data Processed by Each Browser Extension</h2>
+        <p><strong>A. SoldComps FMV Bar for eBay:</strong></p>
+        <ul>
+          <li>Reads public item prices, shipping amounts, and listing titles visible on eBay search/sold pages strictly within your browser tab to calculate median Fair Market Value (FMV), interquartile range (IQR), and net seller fees.</li>
+          <li>Stores your daily Free lookup counter, user preferences (fee rate, outlier toggle), and optional Pro License Key locally in <code>chrome.storage.local</code> on your device.</li>
+        </ul>
+
+        <p><strong>B. HiringRadar — B2B Tech-Stack &amp; ATS Inspector:</strong></p>
+        <ul>
+          <li>When you click the HiringRadar toolbar icon or open its Side Panel, the extension reads the active tab's root company domain and scans public career links on that page to query unauthenticated public Applicant Tracking System (ATS) job board endpoints (Greenhouse, Ashby, Lever, Workable, SmartRecruiters, and Recruitee) directly from your browser.</li>
+          <li>If you optionally configure a <strong>Clay.com / n8n Webhook URL</strong> or a <strong>Bring-Your-Own Apify API Token</strong>, those credentials are saved exclusively in your local browser storage (<code>chrome.storage.local</code>) and transmitted solely to the third-party endpoint you explicitly configured when you trigger a scan or push action.</li>
+        </ul>
+
+        <h2>3. Payments, Billing &amp; License Verification (Creem.io)</h2>
+        <p>
+          All Pro subscriptions and Lifetime purchases are processed by our authorized Merchant of Record, <strong>Creem.io</strong>. When you purchase a Pro plan:
+        </p>
+        <ul>
+          <li>Creem.io collects your billing name, email address, country/postal code (for tax/VAT compliance), and payment instrument details on their PCI-DSS compliant hosted checkout page. We never see or store your full credit card or Alipay payment credentials.</li>
+          <li>When you activate a Pro License Key inside our extension, the extension sends only your License Key and a randomly generated anonymous device identifier (<code>instance_name</code> / <code>instance_id</code>) to <code>https://api.creem.io/v1/licenses/activate</code> and <code>/validate</code> to verify active entitlement.</li>
+        </ul>
+
+        <h2>4. Website Hosting &amp; Cookies</h2>
+        <p>
+          Our public informational website is static HTML/CSS served over HTTPS. We do not use invasive cross-site advertising pixels or behavioral tracking cookies. Basic transient edge access logs (such as IP address and HTTP user-agent) may be processed briefly by our content delivery provider (e.g., Cloudflare Pages) solely for DDoS mitigation and network security.
+        </p>
+
+        <h2>5. Your GDPR Rights (EEA, UK &amp; Switzerland Residents)</h2>
+        <p>
+          Under the General Data Protection Regulation (GDPR) and UK GDPR, we process minimal billing/license metadata under the legal bases of <em>performance of a contract</em> (Art. 6(1)(b)) and <em>legal tax accounting obligations</em> (Art. 6(1)(c)). You have the right to:
+        </p>
+        <ul>
+          <li>Request access to, correction of, or deletion of any billing/support records associated with your email address;</li>
+          <li>Object to or restrict processing, and request data portability;</li>
+          <li>Clear all extension local state instantly at any time by uninstalling the extension or clearing extension storage in your browser settings.</li>
+        </ul>
+
+        <h2>6. Your CCPA / CPRA Rights (California Residents)</h2>
+        <p>
+          Under the California Consumer Privacy Act (CCPA/CPRA): we <strong>do not sell or share</strong> personal information as defined by California law. You have the right to know what personal information is collected (limited strictly to purchase receipts and support emails you send us), the right to request deletion, and the right to non-discrimination for exercising your privacy rights.
+        </p>
+
+        <h2>7. Data Retention &amp; Security</h2>
+        <p>
+          Local extension preferences remain solely on your device until cleared or uninstalled. Support correspondence sent to us via email is retained only as long as necessary to resolve your inquiry, and Merchant of Record tax invoices are retained by Creem.io in accordance with statutory financial regulations.
+        </p>
+
+        <h2>8. Contact Us</h2>
+        <p>
+          For any privacy inquiries, GDPR/CCPA requests, or Chrome Web Store compliance questions, contact us at:
+          <a href="mailto:support@YOUR_DOMAIN"><strong>support@&lt;YOUR_DOMAIN&gt;</strong></a>.
+        </p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong style="color: #f8fafc;">RadarStack Browser Tools</strong> • Support: <a href="mailto:support@YOUR_DOMAIN">support@&lt;YOUR_DOMAIN&gt;</a>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="index.html#pricing">Pricing</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
